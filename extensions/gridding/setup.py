@@ -1,16 +1,36 @@
-# -*- coding: utf-8 -*-
-# @Author: Haozhe Xie
-# @Date:   2019-11-13 10:51:33
-# @Last Modified by:   Haozhe Xie
-# @Last Modified time: 2019-12-02 17:02:16
-# @Email:  cshzxie@gmail.com
-
 from setuptools import setup
 from torch.utils.cpp_extension import BuildExtension, CUDAExtension
+import os
 
-setup(name='gridding',
-      version='2.1.0',
-      ext_modules=[
-          CUDAExtension('gridding', ['gridding_cuda.cpp', 'gridding.cu', 'gridding_reverse.cu']),
-      ],
-      cmdclass={'build_ext': BuildExtension})
+CUDA_HOME = os.environ.get("CUDA_HOME", "/usr/local/cuda-12.4")
+
+print("=== DEBUG BUILD ENVIRONMENT ===")
+print(f"Python: {os.sys.executable}")
+print(f"CUDA_HOME: {CUDA_HOME}")
+
+setup(
+    name='gridding',
+    version='2.1.0',
+    ext_modules=[
+        CUDAExtension(
+            'gridding',
+            [
+                'gridding_cuda.cpp',
+                'gridding.cu',
+                'gridding_reverse.cu'
+            ],
+            include_dirs=[f'{CUDA_HOME}/include'],
+            library_dirs=[f'{CUDA_HOME}/lib64'],
+            extra_compile_args={
+                'cxx': ['-O2', '-std=c++17', '-fPIC'],
+                'nvcc': [
+                    '-O2',
+                    '-std=c++17',
+                    '--expt-relaxed-constexpr',
+                    '-gencode=arch=compute_86,code=sm_86'
+                ],
+            }
+        ),
+    ],
+    cmdclass={'build_ext': BuildExtension}
+)

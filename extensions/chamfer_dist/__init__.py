@@ -13,6 +13,7 @@ import chamfer
 class ChamferFunction(torch.autograd.Function):
     @staticmethod
     def forward(ctx, xyz1, xyz2):
+        xyz1, xyz2 = xyz1.float(), xyz2.float()
         dist1, dist2, idx1, idx2 = chamfer.forward(xyz1, xyz2)
         ctx.save_for_backward(xyz1, xyz2, idx1, idx2)
 
@@ -75,7 +76,7 @@ class ChamferDistanceL1(torch.nn.Module):
             non_zeros2 = torch.sum(xyz2, dim=2).ne(0)
             xyz1 = xyz1[non_zeros1].unsqueeze(dim=0)
             xyz2 = xyz2[non_zeros2].unsqueeze(dim=0)
-
+        xyz1, xyz2 = xyz1.float(), xyz2.float()
         dist1, dist2 = ChamferFunction.apply(xyz1, xyz2)
         # import pdb
         # pdb.set_trace()

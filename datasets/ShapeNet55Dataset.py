@@ -2,7 +2,7 @@ import os
 import torch
 import numpy as np
 import torch.utils.data as data
-from .io import IO
+from .io_utils import IO
 from .build import DATASETS
 import logging
 

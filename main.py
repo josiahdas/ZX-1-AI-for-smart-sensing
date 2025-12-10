@@ -1,3 +1,5 @@
+import sys, importlib
+sys.modules['pointnet2_ops'] = importlib.import_module('pointnet2_ops')
 from tools import run_net
 from tools import test_net
 from utils import parser, dist_utils, misc
@@ -7,6 +9,28 @@ import time
 import os
 import torch
 from tensorboardX import SummaryWriter
+def log_args_to_file(args, filename='args', logger=None):
+    """Safely logs argparse parameters to file and console."""
+    log_path = f"{args.experiment_path}/{filename}.txt"
+    with open(log_path, 'w') as f:
+        for k, v in sorted(vars(args).items()):
+            line = f"{k}: {v}"
+            print(line, file=f)
+            if logger:
+                logger.info(line)
+    if logger:
+        logger.info(f"Saved argument log to {log_path}")
+def log_config_to_file(config, filename='config', logger=None):
+    """Logs YAML config contents to file and console."""
+    log_path = f"{config.experiment_path if hasattr(config, 'experiment_path') else './'}/{filename}.txt"
+    with open(log_path, 'w') as f:
+        for k, v in config.items():
+            line = f"{k}: {v}"
+            print(line, file=f)
+            if logger:
+                logger.info(line)
+    if logger:
+        logger.info(f"Saved config log to {log_path}")
 
 def main():
     # args

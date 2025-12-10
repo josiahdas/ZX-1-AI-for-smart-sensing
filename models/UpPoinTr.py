@@ -5,16 +5,19 @@
 
 import torch
 import torch.nn as nn
+import pointnet2_ops.pointnet2_utils as pointnet2_utils
+from PoinTr.models.Transformer_utils import DynamicGraphAttention
 from functools import partial, reduce
 from timm.models.layers import DropPath, trunc_normal_
 from extensions.chamfer_dist import ChamferDistanceL1
+
 from .build import MODELS, build_model_from_cfg
 from models.Transformer_utils import *
 from models.UpPoinTr_utils import *
 from utils import misc
-from pointnet2_ops.pointnet2_utils import  grouping_operation
+from pointnet2_ops.pointnet2_utils import furthest_point_sample, grouping_operation
 from torch import einsum
-
+from PoinTr.models.Transformer_utils import CrossAttention
 class SelfAttnBlockApi(nn.Module):
     r'''
         1. Norm Encoder Block 
@@ -1082,6 +1085,7 @@ class UpPoinTr(nn.Module):
         return loss_coarse, loss_recon
 
     def forward(self, xyz):
+        xyz = xyz.float()
         bs = xyz.size(0)
         coor, f = self.grouper(xyz, self.center_num) # b n c
         pe =  self.pos_embed(coor)

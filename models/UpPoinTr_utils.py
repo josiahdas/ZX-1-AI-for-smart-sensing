@@ -10,11 +10,44 @@ from functools import partial, reduce
 from timm.models.layers import DropPath, trunc_normal_
 from models.Transformer_utils import *
 from utils import misc
-from pointnet2_ops.pointnet2_utils import   gather_operation, furthest_point_sample
+#from pointnet2_ops.pointnet2_utils import   gather_operation, furthest_point_sample
 
 
 
 
+import torch
+
+def furthest_point_sample(xyz, npoint):
+    """
+    xyz: [B, N, 3] → returns [B, npoint]
+    Pure-PyTorch fallback (slower but works on CPU/CUDA without pointnet2_ops)
+    """
+    B, N, _ = xyz.shape
+    device = xyz.device
+    npoint = min(npoint, N)
+    centroids = torch.zeros(B, npoint, dtype=torch.long, device=device)
+    distance = torch.full((B, N), float("inf"), device=device)
+    farthest = torch.randint(0, N, (B,), device=device)
+    batch_indices = torch.arange(B, device=device)
+    for i in range(npoint):
+        centroids[:, i] = farthest
+        centroid = xyz[batch_indices, farthest].view(B, 1, 3)
+        dist = torch.sum((xyz - centroid) ** 2, -1)
+        mask = dist < distance
+        distance[mask] = dist[mask]
+        farthest = torch.max(distance, -1)[1]
+    return centroids
+
+def gather_operation(features, idx):
+    """
+    features: [B, C, N], idx: [B, M]
+    → returns gathered [B, C, M]
+    """
+    B, C, N = features.shape
+    _, M = idx.shape
+    idx_exp = idx.unsqueeze(1).expand(-1, C, -1)
+    out = torch.gather(features, 2, idx_exp)
+    return out
 
 
 def knn_point_dis(nsample, xyz, new_xyz, return_dis=False):

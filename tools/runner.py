@@ -374,7 +374,7 @@ def test(base_model, test_dataloader, ChamferDisL1, ChamferDisL2, args, config, 
 
                 test_losses.update([sparse_loss_l1.item() * 1000, sparse_loss_l2.item() * 1000, dense_loss_l1.item() * 1000, dense_loss_l2.item() * 1000])
 
-                _metrics = Metrics.get(dense_points, gt, require_emd=True)
+                _metrics = Metrics.get(dense_points, gt, require_emd=False)
                 # test_metrics.update(_metrics)
 
                 if taxonomy_id not in category_metrics:

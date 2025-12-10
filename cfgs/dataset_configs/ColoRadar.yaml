@@ -1,5 +1,8 @@
-NAME: ColoRadar
-DATA_PATH: data/ColoRadar/
-N_POINTS: 8192
-INPUT_PATH: data/ColoRadar/input/%s 
+DATA_PATH: data/ColoRadar
+INPUT_PATH: data/ColoRadar/input/%s
 GT_PATH: data/ColoRadar/gt/%s
+NAME: ColoRadar
+CATEGORY_FILE_PATH: null
+N_POINTS: 16384
+N_RENDERINGS: 1
+CARS: False

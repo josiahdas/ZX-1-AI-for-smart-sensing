@@ -286,3 +286,7 @@ def build_from_cfg(cfg, registry, default_args=None):
     except Exception as e:
         # Normal TypeError does not print class name.
         raise type(e)(f'{obj_cls.__name__}: {e}')
+# Register all dataset modules
+from utils.registry import Registry
+
+DATASETS = Registry('dataset')

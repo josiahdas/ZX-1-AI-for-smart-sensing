@@ -1,8 +1,7 @@
 from utils import registry
+import datasets.ColoRadarDataset  # ensures registration
 
-
-DATASETS = registry.Registry('dataset')
-
+DATASETS = registry.DATASETS
 
 def build_dataset_from_cfg(cfg, default_args = None):
     """

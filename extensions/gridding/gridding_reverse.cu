@@ -6,10 +6,17 @@
  * @Email:  cshzxie@gmail.com
  */
 
-#include <bits/stdc++.h>
 #include <torch/extension.h>
 #include <cstdio>
 #include <cstdlib>
+#include <iostream>
+#include <vector>
+#include <cmath>
+#include <algorithm>
+#include <numeric>
+#include <stdexcept>
+using namespace std;
+
 
 #define CUDA_NUM_THREADS 512
 #define EPS 1e-6
